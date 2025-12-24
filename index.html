@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IIT Roorkee | Vidvān PhD Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Open Sans', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f0f2f5;
+            background-image: radial-gradient(#cfd8dc 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            max-width: 600px;
+            width: 90%;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            border-top: 6px solid #003366; /* IIT Roorkee Navy Blue */
+            position: relative;
+        }
+
+        .logo-area {
+            font-family: 'Merriweather', serif;
+            color: #003366;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            color: #1a1a1a;
+            font-family: 'Merriweather', serif;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        h2 {
+            margin-top: 5px;
+            font-size: 18px;
+            color: #555;
+            font-weight: 400;
+        }
+
+        p {
+            color: #444;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        .highlight {
+            color: #003366;
+            font-weight: 600;
+            background: #e3f2fd;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Status Box - Professional Style */
+        .status-box {
+            margin-top: 30px;
+            padding: 15px;
+            border-radius: 4px;
+            background: #f8f9fa;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            border-left: 4px solid #ccc;
+            text-align: left;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-icon {
+            font-size: 18px;
+        }
+
+        /* Dynamic Status Colors */
+        .status-active {
+            background: #e8f5e9;
+            border-left-color: #2e7d32;
+            color: #1b5e20;
+        }
+
+        .status-speaking {
+            background: #e3f2fd;
+            border-left-color: #1565c0;
+            color: #0d47a1;
+        }
+
+        /* Volume Meter Bar */
+        .meter-container {
+            width: 100%;
+            height: 4px;
+            background: #e0e0e0;
+            margin-top: 10px;
+            border-radius: 2px;
+            overflow: hidden;
+            display: none; /* Hidden until connected */
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            background: #003366;
+            transition: width 0.1s;
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 11px;
+            color: #888;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        .instruction {
+            margin-top: 40px;
+            font-size: 14px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .arrow {
+            display: inline-block;
+            animation: point 1.5s infinite;
+        }
+
+        @keyframes point {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="logo-area">IIT Roorkee • Academic Affairs</div>
+    
+    <h1>Vidvān (विद्वान्)</h1>
+    <h2>PhD Rules & Policy Assistant</h2>
+
+    <p>
+        I am an AI assistant designed to help scholars navigate <span class="highlight">PhD Ordinances, Rules, and Regulations</span>. 
+    </p>
+    
+    <p style="font-size: 14px;">
+        You can ask me about coursework credits, supervisor rules, or leave policies in <b>English or Hindi</b>.
+    </p>
+
+    <div id="status" class="status-box">
+        <span class="status-icon">⚪</span> 
+        <span id="status-text">System Standby. Click the button to start.</span>
+    </div>
+    
+    <div class="meter-container" id="meter-box">
+        <div class="meter-fill" id="volume-meter"></div>
+    </div>
+
+    <div class="instruction">
+        Click the button to activate <span class="arrow">↘️</span>
+    </div>
+
+    <footer>
+        <b>Disclaimer:</b> I provide information based on official documents. For specific personal cases, please contact the PhD Section officially.
+    </footer>
+</div>
+
+<script>
+    var vapiInstance = null;
+
+    (function (d, t) {
+        var g = document.createElement(t),
+            s = d.getElementsByTagName(t)[0];
+        g.src = "https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js";
+        g.defer = true;
+        g.async = true;
+        s.parentNode.insertBefore(g, s);
+
+        g.onload = function () {
+            const statusText = document.getElementById("status-text");
+            const statusBox = document.getElementById("status");
+            const statusIcon = document.querySelector(".status-icon");
+            const meterBox = document.getElementById("meter-box");
+            const volumeMeter = document.getElementById("volume-meter");
+
+            // Initialize Vapi
+            vapiInstance = window.vapiSDK.run({
+                // 🔴 IMPORTANT: REPLACE WITH YOUR PUBLIC KEY
+                apiKey: "a45f0de1-4694-4369-9fa6-784c1803a20e", 
+                
+                // ✅ UPDATED FOR VIDVAN PHD ASSISTANT
+                assistant: "c500030d-bd53-4325-8117-1527683f224e", 
+                
+                config: {
+                    position: "bottom-right",
+                    offset: "30px",
+                    width: "55px",
+                    height: "55px",
+                    idle: {
+                        color: "#003366", /* Navy Blue */
+                        type: "pill",
+                        title: "Ask Vidvān",
+                        subtitle: "PhD Rules Guide",
+                        icon: "https://unpkg.com/lucide-static@0.321.0/icons/book-open.svg"
+                    },
+                    loading: {
+                        color: "#546e7a"
+                    },
+                    active: {
+                        color: "#b71c1c", /* Red for stop action */
+                        type: "pill",
+                        title: "End Session",
+                        subtitle: "Listening...",
+                        icon: "https://unpkg.com/lucide-static@0.321.0/icons/mic-off.svg"
+                    }
+                }
+            });
+
+            // --- Status Logic ---
+
+            vapiInstance.on("call-start", () => {
+                statusText.innerText = "Connected. Vidvān is ready to answer.";
+                statusBox.className = "status-box status-active";
+                statusIcon.innerText = "🟢";
+                meterBox.style.display = "block"; // Show volume meter
+            });
+
+            vapiInstance.on("speech-start", () => {
+                statusText.innerText = "Vidvān is explaining the rule...";
+                statusBox.className = "status-box status-speaking";
+                statusIcon.innerText = "🔊";
+            });
+
+            vapiInstance.on("speech-end", () => {
+                statusText.innerText = "Vidvān is listening. Please ask your question.";
+                statusBox.className = "status-box status-active";
+                statusIcon.innerText = "👂";
+            });
+
+            // --- Volume Visualizer (Fixes "Not Listening" Confusion) ---
+            vapiInstance.on("volume-level", (level) => {
+                // Scale the volume level for the CSS width (0 to 100%)
+                let percentage = Math.min(level * 100 * 5, 100); 
+                volumeMeter.style.width = percentage + "%";
+            });
+
+            vapiInstance.on("call-end", () => {
+                statusText.innerText = "Session ended. Click the button to reconnect.";
+                statusBox.className = "status-box";
+                statusIcon.innerText = "⚪";
+                meterBox.style.display = "none";
+                volumeMeter.style.width = "0%";
+            });
+
+            vapiInstance.on("error", (e) => {
+                console.error(e);
+                statusText.innerText = "Connection Error. Please check Console.";
+                statusBox.style.borderLeftColor = "red";
+            });
+        };
+    })(document, "script");
+</script>
+
+</body>
+</html>
